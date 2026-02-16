@@ -12,6 +12,10 @@ import (
 )
 
 func (s *BioSequence) Taxon(taxonomy *obitax.Taxonomy) *obitax.Taxon {
+	taxonomy = taxonomy.OrDefault(false)
+	if taxonomy == nil {
+		return nil
+	}
 
 	taxid := s.Taxid()
 	if taxid == "NA" {
@@ -207,6 +211,15 @@ func (sequence *BioSequence) Path() []string {
 
 func (sequence *BioSequence) SetScientificName(taxonomy *obitax.Taxonomy) string {
 	taxon := sequence.Taxon(taxonomy)
+	if taxon == nil {
+		if currentName, ok := sequence.GetStringAttribute("scientific_name"); ok && currentName != "" {
+			return currentName
+		}
+
+		sequence.SetAttribute("scientific_name", "NA")
+		return "NA"
+	}
+
 	name := taxon.ScientificName()
 
 	sequence.SetAttribute("scientific_name", name)
